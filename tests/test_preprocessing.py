@@ -38,10 +38,18 @@ def test_filters_keep_shape_and_rank():
 
 def test_hand_features_are_40_dim():
     rng = np.random.default_rng(0)
-    kps = ["left_shoulder", "right_shoulder"]
+    kps = ["left_shoulder", "right_shoulder", "left_elbow", "right_elbow"]
     for side in ("left", "right"):
         kps += [f"{side}_hand_wrist"] + [f"{side}_{f}_{j}" for f in FINGERS for j in (1, 2, 3)] \
                + [f"{side}_{f}_4_tip" for f in FINGERS]
     wide = pd.DataFrame({f"{k}_{a}": rng.normal(size=50) for k in set(kps) for a in "xy"})
     feats = build_hand_features(wide)
     assert feats.shape == (50, 40) and np.isfinite(feats.to_numpy()).all()
+    groups = {"dist": 14, "bend": 12, "spread": 2, "palm_size": 2, "extension": 10}
+    cols = list(feats.columns)
+    n_angle = sum(c.endswith("_bend") for c in cols)
+    n_ext = sum(c.endswith("_extension") for c in cols)
+    n_spread = sum(c.endswith("_spread") for c in cols)
+    n_palm = sum(c.endswith("_palm_size") for c in cols)
+    assert (n_angle, n_spread, n_palm, n_ext) == (12, 2, 2, 10)
+    assert len(cols) - n_angle - n_spread - n_palm - n_ext == groups["dist"]
