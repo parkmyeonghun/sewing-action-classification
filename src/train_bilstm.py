@@ -1,7 +1,7 @@
 """영상별 40차원 손 형태 시계열 → BiLSTM 분류 (5-Fold, 영상 단위 분할).
 
 입력: features_dir/*.csv  (영상 하나당 CSV 하나, 행 = SSIM으로 남긴 프레임, 열 = 40차원 피처)
-라벨: 파일명에 포함된 작업 종류 (Assembly / Binding / Decorative)
+라벨: 파일명에 포함된 작업 종류 (Assembly / Binding / Decorative). Decorative는 논문의 Computer(컴퓨터 장식 봉제) 클래스
 """
 import argparse
 import glob
