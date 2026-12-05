@@ -8,7 +8,7 @@
 | 형태 | 건국대학교 산업공학과 졸업논문 · 4인 공동저자 |
 | 역할 | 영상 전처리 실험 설계(선명화 필터 4종), 모델 비교 실험 |
 
-> 원 작업은 위 기간에 진행했고, 공개용으로 코드와 문서를 정리해 2026.12에 올렸습니다.
+> 논문 작업에 쓴 코드를 공개용으로 모듈화·정리해 2026.12에 올렸습니다.
 
 가방 제조사 3개 공장의 봉제 작업 영상(3클래스: Assembly / Binding / Computer(컴퓨터 장식 봉제), 180개)을 자동으로 분류하는 파이프라인입니다.
 작업과 무관한 동작, 영상마다 다른 촬영 각도, 작업자별 습관 차이, 잦은 손 가림이 함께 있는 실제 현장 데이터를 다뤘습니다.
@@ -27,6 +27,7 @@
 영상 → SSIM 중복 프레임 제거 → DWPose 관절 좌표 추출 → 좌표 정규화 · 40차원 손 형태 피처 → BiLSTM
 ```
 
+- 인접 프레임 SSIM이 0.9 이상이면 중복으로 보고 제거 (논문 기준값)
 - 파일(영상) 단위로 Train/Test를 분리해 같은 영상의 프레임이 학습·평가에 섞이지 않도록 설계
 - 피처 선택(VarianceThreshold)과 딥러닝 윈도우 생성도 학습 데이터 안에서만 수행해 정보 누수 차단
 
@@ -54,7 +55,7 @@ tests/                  전처리·피처 단위 테스트
 
 ```bash
 pip install -r requirements.txt
-python src/ssim_dedup.py video.mp4 --threshold 0.95
+python src/ssim_dedup.py video.mp4 --threshold 0.9
 python src/train_bilstm.py --features_dir features/
 pytest -q
 ```

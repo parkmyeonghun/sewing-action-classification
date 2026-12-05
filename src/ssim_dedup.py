@@ -26,7 +26,7 @@ def _prep(frame: np.ndarray, size: int) -> np.ndarray:
     return cv2.resize(gray, (size, size), interpolation=cv2.INTER_AREA)
 
 
-def select_frames(frames, threshold: float = 0.95, size: int = 128) -> DedupResult:
+def select_frames(frames, threshold: float = 0.9, size: int = 128) -> DedupResult:
     """마지막으로 남긴 프레임과의 SSIM이 threshold 미만일 때만 새 프레임을 남긴다."""
     kept, ref, total = [], None, 0
     for idx, frame in enumerate(frames):
@@ -50,7 +50,7 @@ def iter_video(path: str):
         cap.release()
 
 
-def dedup_video(path: str, threshold: float = 0.95, size: int = 128) -> DedupResult:
+def dedup_video(path: str, threshold: float = 0.9, size: int = 128) -> DedupResult:
     return select_frames(iter_video(path), threshold, size)
 
 
@@ -58,7 +58,7 @@ if __name__ == "__main__":
     import argparse
     ap = argparse.ArgumentParser()
     ap.add_argument("video")
-    ap.add_argument("--threshold", type=float, default=0.95)
+    ap.add_argument("--threshold", type=float, default=0.9)
     a = ap.parse_args()
     r = dedup_video(a.video, a.threshold)
     print(f"{r.total_frames} → {len(r.kept_indices)} frames ({r.reduction:.1%} 감축)")
